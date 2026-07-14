@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<script type="application/json" id="cowork-artifact-meta">
+{
+  "name": "Ssh Sales Pulse",
+  "schemaVersion": 1,
+  "description": "SSH daily sales pulse — company MTD vs Rp1.5B July target, per-clinic attainment (SB/CITOS/LMP/TSM), and per-salesperson ranking. Data from LAPORAN PENCAPAIAN SALES 2026 (tab PERINGKAT JULI26), refreshed each morning by a scheduled task."
+}
+</script>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SSH Sales Pulse</title>
+<style>
+:root{
+  color-scheme: light;
+  --ink:#12141a; --muted:#5b6472; --line:#e6e9ef; --bg:#f6f7f9; --card:#ffffff;
+  --accent:#0f766e; --accent-soft:#e6f4f1;
+  --green:#15803d; --green-bg:#e7f5ec;
+  --amber:#b45309; --amber-bg:#fdf1e1;
+  --red:#b91c1c; --red-bg:#fdeaea;
+  --track:#eef1f5; --indigo:#4f46e5;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:transparent;-webkit-font-smoothing:antialiased}
+.wrap{max-width:960px;margin:0 auto;padding:20px 18px 44px}
+.head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:4px}
+.title{font-size:20px;font-weight:700;letter-spacing:-.01em}
+.sub{font-size:12.5px;color:var(--muted)}
+.asof{font-size:12.5px;color:var(--muted)}
+.asof b{color:var(--ink);font-weight:600}
+
+.hero{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin:14px 0 16px;box-shadow:0 1px 2px rgba(16,20,30,.04)}
+.hero-top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px}
+.hero-num{font-size:34px;font-weight:800;letter-spacing:-.02em;line-height:1}
+.hero-num small{font-size:15px;font-weight:600;color:var(--muted);margin-left:6px}
+.hero-pct{font-size:26px;font-weight:800;letter-spacing:-.02em}
+.hero-pct span{font-size:13px;font-weight:600;color:var(--muted)}
+.bar{height:12px;border-radius:8px;background:var(--track);overflow:hidden;margin:14px 0 6px;position:relative}
+.bar > i{display:block;height:100%;border-radius:8px;background:linear-gradient(90deg,#0f766e,#14b8a6)}
+.pace-mark{position:absolute;top:-4px;bottom:-4px;width:2px;background:#9aa4b2}
+.hero-foot{display:flex;flex-wrap:wrap;gap:18px;font-size:12.5px;color:var(--muted);margin-top:8px}
+.hero-foot b{color:var(--ink)}
+
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
+@media(max-width:720px){.grid{grid-template-columns:repeat(2,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:13px 14px;box-shadow:0 1px 2px rgba(16,20,30,.04)}
+.card .c-name{font-weight:700;font-size:14px}
+.card .c-full{font-size:11px;color:var(--muted);margin-top:1px}
+.card .c-pct{font-size:22px;font-weight:800;letter-spacing:-.02em;margin:8px 0 2px}
+.card .c-mtd{font-size:12px;color:var(--muted)}
+.card .cbar{height:7px;border-radius:6px;background:var(--track);overflow:hidden;margin:9px 0 8px}
+.card .cbar > i{display:block;height:100%;border-radius:6px}
+.pill{display:inline-block;font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:20px;text-transform:uppercase;letter-spacing:.03em}
+.c-yest{font-size:11.5px;color:var(--muted);margin-top:6px}
+.c-yest b{color:var(--ink)}
+.g-green{color:var(--green)} .bg-green{background:var(--green)} .pill.green{color:var(--green);background:var(--green-bg)}
+.g-amber{color:var(--amber)} .bg-amber{background:var(--amber)} .pill.amber{color:var(--amber);background:var(--amber-bg)}
+.g-red{color:var(--red)} .bg-red{background:var(--red)} .pill.red{color:var(--red);background:var(--red-bg)}
+
+.sec-h{font-size:13px;font-weight:700;margin:22px 0 8px;color:var(--ink)}
+.sec-h .note{font-weight:500;color:var(--muted);font-size:11.5px;margin-left:6px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px 4px;box-shadow:0 1px 2px rgba(16,20,30,.04);margin-bottom:8px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:9px 12px}
+th{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);font-weight:600;border-bottom:1px solid var(--line)}
+td{border-bottom:1px solid var(--line)}
+tr:last-child td{border-bottom:none}
+.rep-name{font-weight:600}
+.rep-clinic{font-size:11px;color:var(--muted);margin-left:6px;font-weight:500}
+.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tbar{width:96px;height:7px;border-radius:6px;background:var(--track);overflow:hidden;display:inline-block;vertical-align:middle}
+.tbar > i{display:block;height:100%;border-radius:6px}
+.flag{font-size:10.5px;font-weight:700;color:var(--red);background:var(--red-bg);padding:1px 6px;border-radius:6px;margin-left:6px}
+
+/* selling section */
+.sell-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:8px}
+@media(max-width:640px){.sell-grid{grid-template-columns:1fr}}
+.sell-card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:13px 15px;box-shadow:0 1px 2px rgba(16,20,30,.04)}
+.sell-card h4{margin:0 0 10px;font-size:13px;display:flex;justify-content:space-between;align-items:baseline}
+.sell-card h4 small{font-weight:500;color:var(--muted);font-size:11px}
+.item{margin-bottom:9px}
+.item-top{display:flex;justify-content:space-between;font-size:12.5px;gap:8px}
+.item-top .nm{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item-top .rv{font-variant-numeric:tabular-nums;color:var(--muted);white-space:nowrap}
+.item-bar{height:6px;border-radius:5px;background:var(--track);overflow:hidden;margin-top:4px}
+.item-bar > i{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,#0f766e,#2dd4bf)}
+.item-tx{font-size:10.5px;color:var(--muted)}
+
+/* package mix */
+.pkg-row{display:flex;align-items:center;gap:12px;padding:10px 12px;border-bottom:1px solid var(--line)}
+.pkg-row:last-child{border-bottom:none}
+.pkg-name{width:56px;font-weight:700;font-size:13px}
+.pkg-bar{flex:1;height:16px;border-radius:6px;overflow:hidden;display:flex;background:var(--track)}
+.pkg-bar > i{display:block;height:100%}
+.pkg-new{background:#0f766e}
+.pkg-single{background:#7dd3c8}
+.pkg-legend-val{font-size:11.5px;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+.pkg-legend-val b{color:var(--ink)}
+.legend{display:flex;gap:16px;font-size:11.5px;color:var(--muted);margin:4px 2px 10px}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.dot{width:9px;height:9px;border-radius:3px;display:inline-block}
+
+/* doctor bars */
+.doc{display:flex;align-items:center;gap:10px;padding:8px 12px;border-bottom:1px solid var(--line)}
+.doc:last-child{border-bottom:none}
+.doc-name{width:150px;font-size:13px;font-weight:600}
+.doc-name small{display:block;font-weight:500;color:var(--muted);font-size:10.5px}
+.doc-bar{flex:1;height:14px;border-radius:6px;background:var(--track);overflow:hidden}
+.doc-bar > i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#4f46e5,#818cf8)}
+.doc-val{width:120px;text-align:right;font-size:12.5px;font-variant-numeric:tabular-nums}
+.doc-val small{color:var(--muted)}
+
+.callout{background:var(--accent-soft);border:1px solid #cfe9e3;border-radius:12px;padding:13px 15px;font-size:13.5px;line-height:1.5;margin-top:16px}
+.callout b{color:var(--accent)}
+.foot-note{font-size:11px;color:var(--muted);margin-top:14px;line-height:1.5}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <div>
+      <div class="title">SSH Sales Pulse</div>
+      <div class="sub" id="monthSub"></div>
+    </div>
+    <div class="asof" id="asof"></div>
+  </div>
+
+  <div class="hero">
+    <div class="hero-top">
+      <div>
+        <div class="hero-num" id="coMtd"></div>
+        <div class="c-mtd" id="coTarget" style="margin-top:6px"></div>
+      </div>
+      <div style="text-align:right">
+        <div class="hero-pct" id="coPct"></div>
+        <div class="hero-pct" style="font-size:13px;font-weight:600;color:var(--muted)">of month target</div>
+      </div>
+    </div>
+    <div class="bar"><i id="coBar"></i><div class="pace-mark" id="paceMark" title="expected pace"></div></div>
+    <div class="hero-foot" id="coFoot"></div>
+  </div>
+
+  <div class="grid" id="clinicGrid"></div>
+
+  <div class="sec-h">Sales team <span class="note">attainment vs personal target</span></div>
+  <div class="panel">
+    <table>
+      <thead><tr><th>Rep</th><th class="num">MTD</th><th class="num">Target</th><th style="width:150px">Attainment</th></tr></thead>
+      <tbody id="repBody"></tbody>
+    </table>
+  </div>
+
+  <div class="sec-h">What&rsquo;s selling <span class="note">top treatments by revenue, this month</span></div>
+  <div class="sell-grid" id="sellGrid"></div>
+
+  <div class="sec-h">Package mix <span class="note">new packages vs same-day single &mdash; new-package revenue is the forward indicator</span></div>
+  <div class="panel">
+    <div class="legend">
+      <span><i class="dot" style="background:#0f766e"></i>New package (Paket Baru)</span>
+      <span><i class="dot" style="background:#7dd3c8"></i>Same-day single</span>
+      <span style="margin-left:auto">Redemptions = packages being used up</span>
+    </div>
+    <div id="pkgBody"></div>
+  </div>
+
+  <div class="sec-h">Doctor leaderboard <span class="note">revenue on doctor-performed procedures</span></div>
+  <div class="panel" id="docBody"></div>
+
+  <div class="callout" id="callout"></div>
+  <div class="foot-note" id="footNote"></div>
+</div>
+
+<script>
+/* === DATA (refreshed daily from LAPORAN PENCAPAIAN SALES 2026 + the 4 clinic daily sales reports) === */
+const DATA = {
+  monthLabel: "July 2026",
+  asOf: "13 Jul 2026",
+  elapsedDays: 13,
+  monthDays: 31,
+  workingDaysLeft: 18,
+  company: { mtd: 444421749, target: 1500000000 },
+  clinics: [
+    { name:"SB",    full:"Setiabudi",   mtd:214197249, target:600000000, yesterday:9430999 },
+    { name:"CITOS", full:"Cilandak TS", mtd:128192500, target:400000000, yesterday:4800000 },
+    { name:"LMP",   full:"Lippo Puri",  mtd:81892000,  target:350000000, yesterday:3850000 },
+    { name:"TSM",   full:"Cibubur",     mtd:20140000,  target:150000000, yesterday:2000000 }
+  ],
+  reps: [
+    { name:"Okta",      clinic:"SB",    mtd:156694749, target:325000000 },
+    { name:"Devira",    clinic:"LMP",   mtd:75855000,  target:200000000 },
+    { name:"Firda",     clinic:"CITOS", mtd:89897500,  target:250000000 },
+    { name:"July",      clinic:"CITOS", mtd:38295000,  target:150000000 },
+    { name:"Eva",       clinic:"TSM",   mtd:15477500,  target:65000000 },
+    { name:"Milia",     clinic:"SB",    mtd:52952500,  target:275000000 },
+    { name:"Dinda",     clinic:"TSM",   mtd:4662500,   target:85000000 },
+    { name:"Non Sales", clinic:"LMP",   mtd:6037000,   target:150000000 },
+    { name:"Firda",     clinic:"LMP",   mtd:0,         target:200000000 }
+  ],
+  topItems: {
+    SB: [
+      ["QS Brightening & Toning Laser Face",25727500,22],
+      ["H2O Glow Facial",23100000,36],
+      ["Hydraderm Facial Brightening",20270000,27],
+      ["Salmon DNA - Rejuran",19550000,3],
+      ["K Look",18000000,2]
+    ],
+    CITOS: [
+      ["H2O Sensi Facial",19020000,31],
+      ["Hydraderm Facial Hydrating",15040000,27],
+      ["Hydraderm Facial Clarity",11165000,14],
+      ["K Look",10200000,2],
+      ["H2O Glow Facial",7020000,8]
+    ],
+    LMP: [
+      ["Salmon DNA - Rejuran Plus",12900000,2],
+      ["Hydraderm Facial Hydrating",10902500,22],
+      ["Hydraderm Facial Brightening",10230000,11],
+      ["Salmon DNA - Rejuran",6450000,2],
+      ["H2O Glow Facial",5820000,10]
+    ],
+    TSM: [
+      ["Hydraderm Facial Hydrating",5700000,19],
+      ["H2O Glow Facial",4200000,8],
+      ["Hydraderm Facial Brightening",2375000,8],
+      ["Ultimate Facial Brightening",1800000,1],
+      ["Hydraderm Facial Clarity",1425000,4]
+    ]
+  },
+  packageMix: {
+    SB:    { newPkg:139085000, newCnt:50, single:72490000, singleCnt:77, redeemCnt:128 },
+    CITOS: { newPkg:75737500,  newCnt:52, single:51570000, singleCnt:50, redeemCnt:110 },
+    LMP:   { newPkg:42542500,  newCnt:18, single:33540000, singleCnt:43, redeemCnt:60 },
+    TSM:   { newPkg:12075000,  newCnt:12, single:8015000,  singleCnt:17, redeemCnt:23 }
+  },
+  doctors: [
+    { name:"dr. Siti Aisyah Devitri", clinic:"SB",    rev:27982500, items:52 },
+    { name:"dr. Riska Melani",        clinic:"CITOS", rev:24520000, items:40 },
+    { name:"dr. Shafira Eston",       clinic:"LMP",   rev:11030000, items:25 },
+    { name:"dr. Pipit",               clinic:"SB / CITOS", rev:7758750, items:39 },
+    { name:"dr. Nana",                clinic:"CITOS / Cibubur", rev:5540000, items:15 },
+    { name:"dr. Hana Anjani",         clinic:"CITOS", rev:1885000, items:6 }
+  ]
+};
+/* === END DATA === */
+
+const jt = v => "Rp " + (v/1e6).toLocaleString('en-US',{maximumFractionDigits:1}) + " jt";
+const miliar = v => "Rp " + (v/1e9).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}) + " M";
+const pct = (a,b) => b>0 ? (a/b*100) : 0;
+const p1 = x => x.toLocaleString('en-US',{maximumFractionDigits:1});
+const p0 = x => x.toLocaleString('en-US',{maximumFractionDigits:0});
+function band(p){ return p>=32 ? "green" : p>=22 ? "amber" : "red"; }
+const clinicName = {SB:"Setiabudi",CITOS:"Cilandak TS",LMP:"Lippo Puri",TSM:"Cibubur"};
+
+const c = DATA.company;
+const coPct = pct(c.mtd, c.target);
+const expectedPct = DATA.elapsedDays/DATA.monthDays*100;
+const projected = c.mtd/DATA.elapsedDays*DATA.monthDays;
+const neededPace = (c.target - c.mtd)/DATA.workingDaysLeft;
+const curPace = c.mtd/DATA.elapsedDays;
+
+document.getElementById('monthSub').textContent = DATA.monthLabel + " · day " + DATA.elapsedDays + " of " + DATA.monthDays;
+document.getElementById('asof').innerHTML = "Data as of <b>" + DATA.asOf + "</b> · refreshes each morning";
+document.getElementById('coMtd').innerHTML = jt(c.mtd).replace(' jt','') + " <small>jt booked</small>";
+document.getElementById('coTarget').textContent = "Target " + miliar(c.target) + " · " + jt(c.target - c.mtd) + " to go";
+document.getElementById('coPct').innerHTML = p1(coPct) + "<span>%</span>";
+document.getElementById('coBar').style.width = Math.min(coPct,100) + "%";
+document.getElementById('paceMark').style.left = Math.min(expectedPct,100) + "%";
+document.getElementById('coFoot').innerHTML =
+  "Projecting <b>" + miliar(projected) + "</b> (" + p1(pct(projected,c.target)) + "%) at current pace &nbsp;·&nbsp; " +
+  "Current <b>" + jt(curPace) + "/day</b> &nbsp;·&nbsp; Need <b>" + jt(neededPace) + "/day</b> over " + DATA.workingDaysLeft + " working days to hit target";
+
+/* clinic cards */
+const grid = document.getElementById('clinicGrid');
+DATA.clinics.slice().sort((a,b)=>pct(b.mtd,b.target)-pct(a.mtd,a.target)).forEach(cl=>{
+  const p = pct(cl.mtd, cl.target); const b = band(p);
+  const el = document.createElement('div'); el.className='card';
+  el.innerHTML =
+    '<div style="display:flex;justify-content:space-between;align-items:flex-start">'+
+      '<div><div class="c-name">'+cl.name+'</div><div class="c-full">'+cl.full+'</div></div>'+
+      '<span class="pill '+b+'">'+(b==='green'?'On track':b==='amber'?'Behind':'Lagging')+'</span>'+
+    '</div>'+
+    '<div class="c-pct g-'+b+'">'+p1(p)+'%</div>'+
+    '<div class="c-mtd">'+jt(cl.mtd)+' / '+jt(cl.target).replace('Rp ','')+'</div>'+
+    '<div class="cbar"><i class="bg-'+b+'" style="width:'+Math.min(p,100)+'%"></i></div>'+
+    '<div class="c-yest">Yesterday <b>'+jt(cl.yesterday)+'</b></div>';
+  grid.appendChild(el);
+});
+
+/* reps */
+const body = document.getElementById('repBody');
+DATA.reps.slice().sort((a,b)=>pct(b.mtd,b.target)-pct(a.mtd,a.target)).forEach(r=>{
+  const p = pct(r.mtd, r.target); const b = band(p);
+  const flag = (r.mtd===0) ? '<span class="flag">Rp0</span>' : '';
+  const tr = document.createElement('tr');
+  tr.innerHTML =
+    '<td><span class="rep-name">'+r.name+'</span><span class="rep-clinic">'+r.clinic+'</span>'+flag+'</td>'+
+    '<td class="num">'+jt(r.mtd)+'</td>'+
+    '<td class="num" style="color:var(--muted)">'+jt(r.target).replace('Rp ','')+'</td>'+
+    '<td><span class="tbar"><i class="bg-'+b+'" style="width:'+Math.min(p,100)+'%"></i></span> '+
+      '<span class="g-'+b+'" style="font-weight:700;font-size:12px">'+p1(p)+'%</span></td>';
+  body.appendChild(tr);
+});
+
+/* whats selling */
+const sell = document.getElementById('sellGrid');
+DATA.clinics.forEach(cl=>{
+  const items = DATA.topItems[cl.name] || [];
+  const max = items.length ? items[0][1] : 1;
+  let rows = items.map(it=>{
+    return '<div class="item"><div class="item-top"><span class="nm">'+it[0]+'</span>'+
+      '<span class="rv">'+jt(it[1])+'</span></div>'+
+      '<div class="item-bar"><i style="width:'+(it[1]/max*100)+'%"></i></div>'+
+      '<div class="item-tx">'+it[2]+' txn</div></div>';
+  }).join('');
+  const el = document.createElement('div'); el.className='sell-card';
+  el.innerHTML = '<h4>'+cl.name+' <small>'+cl.full+'</small></h4>'+rows;
+  sell.appendChild(el);
+});
+
+/* package mix */
+const pkg = document.getElementById('pkgBody');
+DATA.clinics.forEach(cl=>{
+  const m = DATA.packageMix[cl.name]; if(!m) return;
+  const tot = m.newPkg + m.single || 1;
+  const row = document.createElement('div'); row.className='pkg-row';
+  row.innerHTML =
+    '<div class="pkg-name">'+cl.name+'</div>'+
+    '<div class="pkg-bar"><i class="pkg-new" style="width:'+(m.newPkg/tot*100)+'%"></i>'+
+      '<i class="pkg-single" style="width:'+(m.single/tot*100)+'%"></i></div>'+
+    '<div class="pkg-legend-val">New <b>'+jt(m.newPkg)+'</b> &nbsp;·&nbsp; Single '+jt(m.single)+
+      ' &nbsp;·&nbsp; '+m.redeemCnt+' redeem</div>';
+  pkg.appendChild(row);
+});
+
+/* doctors */
+const doc = document.getElementById('docBody');
+const docMax = Math.max.apply(null, DATA.doctors.map(d=>d.rev));
+DATA.doctors.slice().sort((a,b)=>b.rev-a.rev).forEach(d=>{
+  const el = document.createElement('div'); el.className='doc';
+  el.innerHTML =
+    '<div class="doc-name">'+d.name+'<small>'+d.clinic+'</small></div>'+
+    '<div class="doc-bar"><i style="width:'+(d.rev/docMax*100)+'%"></i></div>'+
+    '<div class="doc-val">'+jt(d.rev)+' <small>'+d.items+' items</small></div>';
+  doc.appendChild(el);
+});
+
+/* callout */
+const worst = DATA.clinics.slice().sort((a,b)=>pct(a.mtd,a.target)-pct(b.mtd,b.target))[0];
+const zeroRep = DATA.reps.find(r=>r.mtd===0);
+const totNewPkg = Object.values(DATA.packageMix).reduce((s,m)=>s+m.newPkg,0);
+document.getElementById('callout').innerHTML =
+  "<b>Today’s focus:</b> "+worst.name+" ("+worst.full+") is the biggest drag at "+p1(pct(worst.mtd,worst.target))+
+  "% of its "+jt(worst.target).replace('Rp ','')+" target. "+
+  (zeroRep ? zeroRep.name+" ("+zeroRep.clinic+") is still at Rp0 — worth a direct nudge. " : "")+
+  "New-package sales of <b>"+jt(totNewPkg)+"</b> are seeding future months. "+
+  "Company tracking to ~"+p1(pct(projected,c.target))+"% of target at current pace.";
+
+document.getElementById('footNote').innerHTML =
+  "Sources: LAPORAN PENCAPAIAN SALES 2026 (tab PERINGKAT JULI26) for targets & clinic/rep totals; the 4 clinic DAILY SALES REPORT files for treatments, packages & doctors. "+
+  "Revenue = total paid-in (never harga normal). Grey line marks expected linear pace ("+p1(expectedPct)+"%). "+
+  "Note: LMP line-items reconcile to −3.6% of its total (a few blank payment cells). Targets (Steve-confirmed): SB 600 / CITOS 400 / LMP 350 / TSM 150 jt = Rp1.5 M.";
+</script>
+</body>
+</html>
